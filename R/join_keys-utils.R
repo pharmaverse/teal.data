@@ -142,6 +142,16 @@ update_keys_given_parents <- function(x) {
           names(keys_d2_parent)[common_ix_2],
           names = names(keys_d1_parent)[common_ix_1]
         )
+
+        # Intersect primary keys of both datasets and union with shared parent keys
+        common_pk <- setdiff(
+          intersect(jk[[d1]][[d1]], jk[[d2]][[d2]]),
+          union(names(fk), unname(fk))
+        )
+        if (length(common_pk) > 0) {
+          fk <- c(fk, stats::setNames(common_pk, common_pk))
+        }
+
         jk[[d1]][[d2]] <- fk # mutate join key
       }
     }
