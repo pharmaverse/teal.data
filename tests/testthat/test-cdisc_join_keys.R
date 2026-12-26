@@ -18,3 +18,13 @@ testthat::test_that("default_cdisc_join_keys subsetting of dataset without paren
   testthat::expect_length(result, 4)
   testthat::expect_length(parents(result), 3)
 })
+
+testthat::test_that("default_cdisc_join_keys infers shared primary keys between sibling datasets", {
+  jk <- default_cdisc_join_keys["ADLB", "ADRS"]
+  testthat::expect_identical(
+    jk,
+    c(STUDYID = "STUDYID", USUBJID = "USUBJID", PARAMCD = "PARAMCD", AVISIT = "AVISIT")
+  )
+  merged <- merge(rADLB, rADRS, by.x = names(jk), by.y = unname(jk), all = TRUE)
+  testthat::expect_identical(nrow(merged), nrow(rADLB) + nrow(rADRS))
+})

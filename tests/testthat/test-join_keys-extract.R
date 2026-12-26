@@ -197,6 +197,49 @@ testthat::test_that(
   }
 )
 
+testthat::test_that(
+  "join_keys[i,j] includes intersected primary keys when inferring keys between siblings",
+  {
+    my_keys <- join_keys(
+      join_key("a", "a", "aa"),
+      join_key("b", "b", c("bb", "shared_pk", "only_b")),
+      join_key("c", "c", c("cc", "shared_pk", "only_c")),
+      join_key("a", "b", c("aa" = "bb")),
+      join_key("a", "c", c("aa" = "cc"))
+    )
+    testthat::expect_identical(my_keys["b", "c"], c(bb = "cc", shared_pk = "shared_pk"))
+    testthat::expect_identical(my_keys["c", "b"], c(cc = "bb", shared_pk = "shared_pk"))
+  }
+)
+
+testthat::test_that(
+  "join_keys[i,j] avoids duplicate keys when a child primary key matches the other child's parent foreign key",
+  {
+    my_keys <- join_keys(
+      join_key("a", "a", "aa"),
+      join_key("b", "b", c("bb", "cc", "shared_pk")),
+      join_key("c", "c", c("cc", "shared_pk")),
+      join_key("a", "b", c("aa" = "bb")),
+      join_key("a", "c", c("aa" = "cc"))
+    )
+    testthat::expect_identical(my_keys["b", "c"], c(bb = "cc", shared_pk = "shared_pk"))
+  }
+)
+
+testthat::test_that(
+  "join_keys[i,j] doesn't infer keys between siblings without common parent keys even with shared primary keys",
+  {
+    my_keys <- join_keys(
+      join_key("a", "a", c("a1", "a2")),
+      join_key("b", "b", c("bb", "shared_pk")),
+      join_key("c", "c", c("cc", "shared_pk")),
+      join_key("a", "b", c("a1" = "bb")),
+      join_key("a", "c", c("a2" = "cc"))
+    )
+    testthat::expect_null(my_keys["b", "c"])
+  }
+)
+
 testthat::test_that("join_keys[i,j] returns NULL for inexisting key pair (can't even infer)", {
   my_keys <- join_keys(
     join_key("a", "a", "aa"),
